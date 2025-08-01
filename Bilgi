@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bilgi ve Ceza Oyunu</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to bottom right, #ffeaa7, #fab1a0);
+      text-align: center;
+      padding: 20px;
+      margin: 0;
+    }
+    #lobby, #game {
+      max-width: 480px;
+      margin: auto;
+    }
+    button {
+      padding: 10px 20px;
+      margin: 10px;
+      font-size: 18px;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      background-color: #74b9ff;
+      color: white;
+    }
+    .question-box {
+      margin-top: 30px;
+      font-size: 20px;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 0 10px #ccc;
+    }
+    .choices button {
+      display: block;
+      margin: 10px auto;
+      background-color: #55efc4;
+      width: 80%;
+      max-width: 300px;
+    }
+    .result, .penalty {
+      font-size: 20px;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Bilgi ve Ceza Oyunu</h1>
+
+  <div id="lobby">
+    <button onclick="createGame()">Masa Kur</button>
+    <button onclick="joinGame()">Koda Katıl</button>
+  </div>
+
+  <div id="game" style="display:none">
+    <div class="question-box" id="question"></div>
+    <div class="choices">
+      <button onclick="answer('A')">A</button>
+      <button onclick="answer('B')">B</button>
+      <button onclick="answer('C')">C</button>
+      <button onclick="answer('D')">D</button>
+    </div>
+    <div class="result" id="result"></div>
+    <div class="penalty" id="penalty"></div>
+  </div>
+
+  <script>
+    let questions = [
+      { q: "Türkiye'nin başkenti neresidir?", options: {A: "İstanbul", B: "Ankara", C: "İzmir", D: "Bursa"}, correct: "B" },
+      { q: "Dünya'nın en büyük okyanusu hangisidir?", options: {A: "Atlas", B: "Hint", C: "Arktik", D: "Pasifik"}, correct: "D" },
+      { q: "Atatürk hangi yılda doğmuştur?", options: {A: "1881", B: "1900", C: "1923", D: "1875"}, correct: "A" },
+      { q: "En uzun nehir hangisidir?", options: {A: "Nil", B: "Amazon", C: "Fırat", D: "Dicle"}, correct: "B" },
+      { q: "Hangi gezegen Güneş'e en yakındır?", options: {A: "Venüs", B: "Mars", C: "Merkür", D: "Dünya"}, correct: "C" }
+    ];
+
+    let penalties = [
+      "Şarkı söyle.",
+      "Bir hayvan sesi çıkar.",
+      "Bir arkadaşını ara ve şaka yap.",
+      "Kısa bir dans et."
+    ];
+
+    let currentQuestion = 0;
+    let currentPlayer = 1;
+    let answering = false;
+
+    function createGame() {
+      alert("Masa kuruldu! Kod: 1234 (simülasyon)");
+      document.getElementById("lobby").style.display = "none";
+      document.getElementById("game").style.display = "block";
+      currentPlayer = 1;
+      currentQuestion = 0;
+      showQuestion();
+    }
+
+    function joinGame() {
+      let code = prompt("Masa kodunu gir:");
+      if (code === "1234") {
+        alert("Masa bulundu! Oyuna katıldın.");
+        document.getElementById("lobby").style.display = "none";
+        document.getElementById("game").style.display = "block";
+        currentPlayer = 2;
+        showQuestion();
+      } else {
+        alert("Geçersiz kod.");
+      }
+    }
+
+    function showQuestion() {
+      if (currentQuestion >= questions.length) {
+        alert("Oyun bitti!");
+        location.reload();
+        return;
+      }
+      let q = questions[currentQuestion];
+      document.getElementById("question").innerHTML = "<strong>" + q.q + "</strong><br>" +
+        "A: " + q.options.A + "<br>" +
+        "B: " + q.options.B + "<br>" +
+        "C: " + q.options.C + "<br>" +
+        "D: " + q.options.D;
+      document.getElementById("result").innerText = "";
+      document.getElementById("penalty").innerText = "";
+      answering = true;
+    }
+
+    function answer(choice) {
+      if (!answering) return;
+      answering = false;
+      let q = questions[currentQuestion];
+      if (choice === q.correct) {
+        document.getElementById("result").innerText = "Oyuncu " + currentPlayer + ": Doğru cevap!";
+        document.getElementById("penalty").innerText = "";
+      } else {
+        let p = penalties[Math.floor(Math.random() * penalties.length)];
+        document.getElementById("result").innerText = "Oyuncu " + currentPlayer + ": Yanlış cevap.";
+        document.getElementById("penalty").innerText = "Ceza: " + p;
+      }
+      if (currentPlayer === 1) {
+        currentPlayer = 2;
+      } else {
+        currentPlayer = 1;
+        currentQuestion++;
+      }
+      setTimeout(showQuestion, 4000);
+    }
+  </script>
+</body>
+</html>
